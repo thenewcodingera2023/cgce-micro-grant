@@ -1,0 +1,502 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CGCE Micro-Grant Application</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a school application form, plain and careful
+   IDEA the Deerfield grant form, rebuilt as a guided form with tracks
+   PICTURE the form itself, starting with the track choice
+   COLOUR white ground, Deerfield green header and headings, sage panels, dark red required marks
+   TYPE Playfair Display headings + Montserrat text and labels
+   LAYOUT one form column of up to 760px on every width, sections separated by rules */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121612);--ink:light-dark(#4a4a4a,#d9ddd6);--head:light-dark(#003a14,#9fd18a);--band:#003a14;--sage:light-dark(#e2e8d2,#1f2a1d);--line:light-dark(#cfd3cb,#3a4636);--field:light-dark(#ffffff,#0e120e);--chev:#5cb83b;--btn:light-dark(#003a14,#2f6b2a);--req:light-dark(#a01818,#ff8d8d);--errbg:light-dark(#fdf0f0,#2c1616);--link:light-dark(#0b5a24,#a7dc92);--muted:light-dark(#686868,#a9b0a5)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--chev);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{max-width:1180px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-block:18px}
+.mast{display:flex;flex-direction:column;line-height:1.2;color:#fff;text-decoration:none}
+.mast b{font:700 24px/1.1 "Playfair Display",Georgia,serif}
+.mast span{font-size:13px;opacity:.85;margin-top:4px}
+.draft{font-size:13px;font-weight:600;background:#fff;color:#003a14;border-radius:3px;padding:3px 10px;white-space:nowrap}
+.crumbs{font-size:13px;padding-block:14px;border-bottom:1px solid var(--line)}
+.crumbs a{color:var(--ink)}
+h1,h2{font-family:"Playfair Display",Georgia,serif;color:var(--head);letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.1;margin:26px 0 12px}
+h2{font-size:24px;margin:0 0 4px}
+.intro{margin:0 0 8px}
+.note{background:var(--sage);padding:12px 16px;font-size:14px;margin:16px 0 8px}
+.sec{border:0;border-top:1px solid var(--line);margin:28px 0 0;padding:24px 0 0}
+.sec>legend,.sec>.h{padding:0;font:700 24px/1.2 "Playfair Display",Georgia,serif;color:var(--head);margin-bottom:6px;float:left;width:100%}
+.sec>legend+*,.sec>.h+*{clear:both}
+.help{font-size:14px;color:var(--muted);margin:2px 0 8px}
+.f{margin-top:18px}
+label,.lbl{display:block;font-weight:700;font-size:15px;color:var(--ink)}
+.req{color:var(--req);margin-left:2px}
+.opt{font-weight:400;color:var(--muted);font-size:14px}
+input[type=text],input[type=email],input[type=number],textarea{width:100%;font:16px/1.4 Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:2px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--head);outline:2px solid color-mix(in srgb,var(--chev) 60%,transparent);outline-offset:0}
+[aria-invalid=true]{border-color:var(--req)!important;background:var(--errbg)!important}
+.err{color:var(--req);font-size:14px;font-weight:600;margin:6px 0 0}
+.err:empty{display:none}
+fieldset.choice{border:0;padding:0;margin:18px 0 0}
+fieldset.choice>legend{font-weight:700;font-size:15px;padding:0;margin-bottom:4px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);padding:12px 14px;cursor:pointer;font-weight:400}
+.opt-row:has(input:checked){border-color:var(--head);background:var(--sage)}
+.opt-row input{width:20px;height:20px;margin:2px 0 0;accent-color:#003a14}
+.opt-row b{display:block;color:var(--head)}
+.opt-row span{font-size:14px}
+.tracks3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-weight:400;margin-top:8px}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:#003a14}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.waiting{font-size:15px;color:var(--muted);border:1px dashed var(--line);padding:14px 16px;margin-top:12px}
+.flag{background:var(--sage);padding:12px 16px;font-size:14px;margin-top:12px}
+.amount{display:flex;align-items:center;gap:8px;max-width:220px}
+.amount span{font-weight:700}
+.rows{display:grid;gap:10px;margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:10px;align-items:start}
+.row .x{font:600 14px Montserrat,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 12px;cursor:pointer;min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.add{font:600 14px Montserrat,sans-serif;background:none;border:1px solid var(--head);color:var(--head);padding:10px 14px;margin-top:10px;cursor:pointer;min-height:44px}
+.total{display:flex;justify-content:space-between;font-weight:700;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.total output{white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--btn);color:#fff;border:0;font:600 14px Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:15px 24px;border-radius:2px;cursor:pointer;text-decoration:none}
+.btn::after{content:"";width:8px;height:8px;border-top:3px solid var(--chev);border-right:3px solid var(--chev);transform:rotate(45deg)}
+.btn.plain{background:none;color:var(--head);border:1px solid var(--head)}
+.actions{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin:32px 0 56px}
+.summary{border:2px solid var(--req);background:var(--errbg);padding:14px 18px;margin-top:18px}
+.summary h2{color:var(--req);font:700 18px/1.3 Montserrat,sans-serif;margin:0 0 6px}
+.summary ul{margin:0;padding-left:20px}
+.summary a{color:var(--req);font-weight:600}
+.done{border-top:6px solid var(--chev);background:var(--sage);padding:22px 24px;margin:26px 0 56px}
+.done h2{margin-bottom:8px}
+.done dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:14px 0}
+.done dt{font-weight:700}
+.done dd{margin:0;overflow-wrap:anywhere}
+footer{background:var(--band);color:#e6eee2;font-size:14px}
+footer .wrap{max-width:1180px;padding-block:22px calc(22px + env(safe-area-inset-bottom,0px))}
+@media(max-width:640px){.tracks3,.pair{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 110px}.row .x{grid-column:1/-1;justify-self:start}.done dl{grid-template-columns:minmax(0,1fr)}.done dd{margin-bottom:6px}.mast b{font-size:20px}}
+
+/* Deerfield type system, read from deerfield.edu: Gotham (H1, H3, body, nav, buttons) + Playfair Display 600 (H2). Gotham is licensed to deerfield.edu, so Montserrat stands in wherever Gotham is absent. */
+:root{--sans:"Gotham A","Gotham B",Gotham,Montserrat,Helvetica,sans-serif;--head:light-dark(#00330a,#9fd18a);--band:#00330a;--btn:light-dark(#00330a,#2f6b2a)}
+body,input,textarea,button,.btn,.add,.row .x,.summary h2{font-family:var(--sans)}
+h1{font-family:var(--sans);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.05}
+h2,.sec>legend,.sec>.h{font-family:"Playfair Display",Georgia,serif;font-weight:600}
+h3{font-family:var(--sans);font-weight:700;letter-spacing:0}
+.btn,.add{font-weight:700;letter-spacing:.1em}
+.draft{color:#00330a}
+.big,.unsure .q{font-family:var(--sans)}
+.offline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1px solid var(--line);padding:14px 16px;margin:16px 0 0}
+.offline p{margin:0;font-size:14px;flex:1 1 260px}
+.offline .btn{padding:12px 18px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mast" href="#main" aria-label="Deerfield Academy, Center for Global and Civic Engagement, skip to form"><b>Deerfield Academy</b><span>Center for Global and Civic Engagement</span></a>
+    <span class="draft">Draft for CGCE review</span>
+  </div>
+</header>
+
+<div class="wrap" id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="https://deerfield.edu/students/grants">Grants</a> &rsaquo; <a href="https://claude.ai/artifact/2YLteyf5D7C6AXBcbHFNMP">CGCE Micro-Grant</a> &rsaquo; <span aria-current="page">Application</span></nav>
+
+  <div id="formView">
+    <h1>CGCE Micro-Grant Application</h1>
+    <p class="intro">For projects of up to $150 during the school year. Fields marked <span class="req" aria-hidden="true">*</span> are required. Read the <a href="https://claude.ai/artifact/2YLteyf5D7C6AXBcbHFNMP">Micro-Grant page</a> first if you haven’t.</p>
+    <div class="offline" id="offline" hidden><button type="button" class="btn plain" id="dlDocx">Download the Word version</button><p>Draft your answers offline in Word to save your work, then copy them into this form when you are ready to submit. <span id="dlMsg" role="status"></span></p></div>
+    <p class="note">Draft mockup for CGCE review.</p>
+
+    <div class="summary" id="errSummary" tabindex="-1" hidden role="alert">
+      <h2>Please fix these before you submit</h2>
+      <ul id="errList"></ul>
+    </div>
+
+    <form id="app" novalidate>
+      <fieldset class="sec">
+        <legend>1. Choose a track</legend>
+        <p class="help">Pick the one that matches what you will mainly produce. <a href="https://claude.ai/artifact/2YLteyf5D7C6AXBcbHFNMP#tracks">Compare the tracks</a></p>
+        <p class="flag" style="margin-top:0;margin-bottom:12px"><b>Unsure which track fits?</b> Reach out to a CGCE member, who will advise you before you apply. Email <a href="mailto:CGCE@deerfield.edu">CGCE@deerfield.edu</a> or visit the CGCE in Boyden Library.</p>
+        <div class="opts tracks3" id="track" role="radiogroup" aria-label="Track" aria-describedby="err-track">
+          <label class="opt-row"><input type="radio" name="track" id="track-service" value="Service"><span><b>Service</b>Meet a community need with the people it affects.</span></label>
+          <label class="opt-row"><input type="radio" name="track" id="track-research" value="Research"><span><b>Research</b>Answer a focused question and share what you find.</span></label>
+        </div>
+        <p class="err" id="err-track"></p>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>2. About you</legend>
+        <div class="pair">
+          <div class="f"><label for="first">First name<span class="req" aria-hidden="true">*</span></label><input type="text" id="first" name="first" autocomplete="given-name" required aria-describedby="err-first"><p class="err" id="err-first"></p></div>
+          <div class="f"><label for="last">Last name<span class="req" aria-hidden="true">*</span></label><input type="text" id="last" name="last" autocomplete="family-name" required aria-describedby="err-last"><p class="err" id="err-last"></p></div>
+        </div>
+        <div class="f"><label for="email">School email<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-email">Your @deerfield.edu address.</p><input type="email" id="email" name="email" autocomplete="email" required aria-describedby="h-email err-email"><p class="err" id="err-email"></p></div>
+        <fieldset class="choice" aria-describedby="err-talked">
+          <legend>Have you talked with a CGCE adult about this project?<span class="req" aria-hidden="true">*</span></legend>
+          <div class="opts">
+            <label class="chk"><input type="radio" name="talked" id="talked-yes" value="yes"><span>Yes</span></label>
+            <label class="chk"><input type="radio" name="talked" id="talked-no" value="no"><span>Not yet</span></label>
+          </div>
+          <p class="err" id="err-talked"></p>
+        </fieldset>
+        <div class="f" id="adultWrap" hidden><label for="adult">Who did you talk with?<span class="req" aria-hidden="true">*</span></label><input type="text" id="adult" name="adult" required aria-describedby="err-adult"><p class="err" id="err-adult"></p></div>
+        <p class="flag" id="talkNote" hidden>You can still submit. Plan to talk with a CGCE adult before your application is reviewed.</p>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>3. Your project</legend>
+        <div class="f"><label for="title">Project title<span class="req" aria-hidden="true">*</span></label><input type="text" id="title" name="title" required aria-describedby="err-title"><p class="err" id="err-title"></p></div>
+        <div class="f"><label for="summary">Project summary<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-summary">What you will do, where, and with whom. About 150 words or fewer. <span id="wc">0 words</span></p><textarea id="summary" name="summary" required aria-describedby="h-summary err-summary"></textarea><p class="err" id="err-summary"></p></div>
+        <div class="f"><label for="outcome">Intended outcome<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-outcome">What will be different, or what will exist, when you finish?</p><textarea id="outcome" name="outcome" required aria-describedby="h-outcome err-outcome"></textarea><p class="err" id="err-outcome"></p></div>
+        <div class="f"><label for="timeline">Timeline<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-timeline">Main steps and roughly when, within the school year.</p><textarea id="timeline" name="timeline" required aria-describedby="h-timeline err-timeline"></textarea><p class="err" id="err-timeline"></p></div>
+      </fieldset>
+
+      <section class="sec" aria-labelledby="h-track">
+        <h2 class="h" id="h-track">4. Questions for your track</h2>
+        <p class="waiting" id="trackWaiting">Choose a track in section 1 to see these questions.</p>
+
+        <fieldset id="fs-service" hidden disabled style="border:0;padding:0;margin:0">
+          <legend class="sr">Service track questions</legend>
+          <div class="f"><label for="need">What community need does this meet?<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-need">Who is affected, and how do you know the need is real?</p><textarea id="need" name="need" required aria-describedby="h-need err-need"></textarea><p class="err" id="err-need"></p></div>
+          <div class="f"><label for="partner">Partner or people you consulted<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-partner">Name the group or person you will work with, or who you asked about the need. Write “none yet” if you haven’t.</p><textarea id="partner" name="partner" required aria-describedby="h-partner err-partner"></textarea><p class="err" id="err-partner"></p></div>
+          <div class="f"><label for="benefit">Who benefits, and how will you know it helped?<span class="req" aria-hidden="true">*</span></label><textarea id="benefit" name="benefit" required aria-describedby="err-benefit"></textarea><p class="err" id="err-benefit"></p></div>
+        </fieldset>
+
+        <fieldset id="fs-research" hidden disabled style="border:0;padding:0;margin:0">
+          <legend class="sr">Research track questions</legend>
+          <div class="f"><label for="question">Your research question<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-question">One specific question you can answer this year.</p><input type="text" id="question" name="question" required aria-describedby="h-question err-question"><p class="err" id="err-question"></p></div>
+          <div class="f"><label for="plan">How you will answer it<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-plan">Your method and a realistic scale, for example eight interviews or one archive.</p><textarea id="plan" name="plan" required aria-describedby="h-plan err-plan"></textarea><p class="err" id="err-plan"></p></div>
+          <div class="f"><label for="resources">Sources, people or tools you will use<span class="req" aria-hidden="true">*</span></label><textarea id="resources" name="resources" required aria-describedby="err-resources"></textarea><p class="err" id="err-resources"></p></div>
+          <div class="f"><label for="output">What you will produce, and for whom<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-output">For example a short paper for a town committee or a talk at a CGCE event.</p><textarea id="output" name="output" required aria-describedby="h-output err-output"></textarea><p class="err" id="err-output"></p></div>
+          <fieldset class="choice" aria-describedby="err-mentor">
+            <legend>Do you have a faculty mentor?<span class="req" aria-hidden="true">*</span></legend>
+            <div class="opts">
+              <label class="chk"><input type="radio" name="mentor" id="mentor-yes" value="yes"><span>Yes</span></label>
+              <label class="chk"><input type="radio" name="mentor" id="mentor-no" value="looking"><span>Still looking</span></label>
+            </div>
+            <p class="err" id="err-mentor"></p>
+          </fieldset>
+          <div class="f" id="mentorWrap" hidden><label for="mentorName">Mentor’s name<span class="req" aria-hidden="true">*</span></label><input type="text" id="mentorName" name="mentorName" required aria-describedby="err-mentorName"><p class="err" id="err-mentorName"></p></div>
+          <p class="flag" id="mentorNote" hidden>You can still submit. The CGCE can help you look for a mentor. A Research grant would wait until a mentor confirms.</p>
+        </fieldset>
+      </section>
+
+      <fieldset class="sec">
+        <legend>5. Budget</legend>
+        <p class="help">List each thing you will buy. The items must add up to the amount you request.</p>
+        <div class="f"><label for="amount">Amount requested<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-amount">Up to $150, in whole dollars.</p><div class="amount"><span aria-hidden="true">$</span><input type="number" id="amount" name="amount" min="1" max="150" step="1" inputmode="numeric" required aria-describedby="h-amount err-amount"></div><p class="err" id="err-amount"></p></div>
+        <div class="f" role="group" aria-labelledby="l-items">
+          <span class="lbl" id="l-items">Itemized costs<span class="req" aria-hidden="true">*</span></span>
+          <div class="rows" id="rows"></div>
+          <button type="button" class="add" id="addRow">Add another item</button>
+          <div class="total"><span>Total of items</span><output id="total" for="rows" aria-live="polite">$0.00</output></div>
+          <p class="err" id="err-items"></p>
+        </div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>6. Support and review</legend>
+        <div class="f"><label for="guidance">What guidance would help you? <span class="opt">(optional)</span></label><p class="help" id="h-guidance">For example finding a partner, planning interviews, or buying supplies.</p><textarea id="guidance" name="guidance" aria-describedby="h-guidance"></textarea></div>
+        <fieldset class="choice" aria-describedby="h-review err-review">
+          <legend>Does your project involve any of these?<span class="req" aria-hidden="true">*</span></legend>
+          <p class="help" id="h-review">Some projects need extra school review before funding. Tick all that apply.</p>
+          <div class="opts">
+            <label class="chk"><input type="checkbox" name="review" id="rv-off" value="Off-campus work"><span>Working off campus</span></label>
+            <label class="chk"><input type="checkbox" name="review" id="rv-kids" value="Work with children"><span>Working with children</span></label>
+            <label class="chk"><input type="checkbox" name="review" id="rv-org" value="An outside organization"><span>Working with an outside organization</span></label>
+            <label class="chk"><input type="checkbox" name="review" id="rv-people" value="Surveys or interviews"><span>Surveys or interviews with people</span></label>
+            <label class="chk"><input type="checkbox" name="review" id="rv-none" value="None of these"><span>None of these</span></label>
+          </div>
+          <p class="err" id="err-review"></p>
+        </fieldset>
+        <div id="reviewWrap" hidden>
+          <p class="flag">Your project will be routed for extra school review. That can add time, so apply early.</p>
+          <div class="f"><label for="reviewDetail">Tell us a little more<span class="req" aria-hidden="true">*</span></label><p class="help" id="h-rd">Where you will be, who you will work with, and how you will get there.</p><textarea id="reviewDetail" name="reviewDetail" required aria-describedby="h-rd err-reviewDetail"></textarea><p class="err" id="err-reviewDetail"></p></div>
+        </div>
+        <label class="chk f" style="font-weight:600"><input type="checkbox" id="commit" name="commit" required aria-describedby="err-commit"><span>I will hand in my result and a short reflection when the project ends.<span class="req" aria-hidden="true">*</span></span></label>
+        <p class="err" id="err-commit"></p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn">Submit application</button>
+        <a href="https://claude.ai/artifact/2YLteyf5D7C6AXBcbHFNMP">Back to the Micro-Grant page</a>
+      </div>
+    </form>
+  </div>
+
+  <section class="done" id="doneView" hidden tabindex="-1" aria-labelledby="doneH">
+    <h2 id="doneH">Application received (mockup)</h2>
+    <p>This draft only shows what a student would see. Nothing was sent or saved.</p>
+    <dl id="doneList"></dl>
+    <p id="doneNext"></p>
+    <div class="actions" style="margin-bottom:0">
+      <button type="button" class="btn plain" id="editBtn">Edit answers</button>
+      <button type="button" class="btn plain" id="resetBtn">Start over</button>
+      <a href="https://claude.ai/artifact/2YLteyf5D7C6AXBcbHFNMP">Back to the Micro-Grant page</a>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap"><p style="margin:0">Draft mockup for CGCE review. Not an official Deerfield page and not connected to any submission system.</p></div></footer>
+
+<script type="text/plain" id="docxData">UEsDBAoAAAAIABemgV0IvxIi+wAAACIEAAAcAAAAd29yZC9fcmVscy9kb2N1bWVudC54bWwucmVsc62TzW7DIBCEXwVxr7HTNq2qkFyiSLlW7gMQvP5RzYJgUzVvX9T8OVWEeuC4A8x8Wg2L1bcZ2Rf4MFiUvCpKzgC1bQbsJP+oNw+vfLVcvMOoKN4I/eACi08wSN4TuTchgu7BqFBYBxhPWuuNojj6TjilP1UHYlaWc+GnHvzWk20byf22qTirDw7+423bdtCwtnpvAOlOhAh0GCFER+U7IMmPcxF9uLgfP8sZj3uzAx/3eCW4SCmIx5wQrbWElqZruEgpiKecEIDNH4azkkJ4ztoFIIp7n7bhpKQQ5jkRKL6Fa/7veBSrFMNL3jog1Wo3wrQOJ+kMIW4++/IHUEsDBAoAAAAIABemgV0lIdBTEAwAAMjNAAARAAAAd29yZC9kb2N1bWVudC54bWztXdty2zgS/RWUah6yVY4oyZfxuMbJOs61apKdGiebmqctiARFrEGAA4CWla/Yx/2Tfd9P2S/ZbpCULFmOJMee0FYnVRZvaAKNvhw0gcbPzy9zxS6EddLo406/2+swoWOTSD067nz6+PrpYYc5z3XCldHiuDMRrvP82c/jo8TEZS60Z3l89G6kjeVDBffH/T027u+zcdHf6zAgrt3RuIiPO5n3xVEUuTgTOXfdXMbWOJP6bmzyyKSpjEU0NjaJBr1+LxwV1sTCOajJKdcX3DXk8uvUTCE03EyNzbmHUzuKcm7Py+IpUC+4l0OppJ8A7d5BQ8Ycd0qrj2oST6cVwiJHVYXqn6aEXee9VZGXNXfCGyMrFNTBaJfJYtaM21KDm1lD5OJrjbjI1awL+nvf1gcvLR/Dz4zgOtVPqkK5qmr+dYr93ho9giSmJdapwvw7m5rkXOrZi2/FmivM7e9vRmCwSKAYfVvnvLGmLGbU5LdRe6fPp7RQ5zegVXfy1aa5b6vMWcaLqQbGl+sRq+UO6e1FccatF5czGv2NiexHP0WH1wkNbkEIGjjoXye1uzGpgwhrdY3QmrK8QAhqdY3SmkK9SGlJ4w5uR2lwndKPt6O0e53S4e0oXRMnMCTntyAlZzrG891kYwo/RrlJhNqdGcP+QSzWVI9G1w5rZY3iWXuQjlyzPg2dgykdebU+t6vMFQIu8Um2EZVBY5sjLMs9z7jLrlLczJyBvjbkJjnwCIHP0CQT/C3Cn18t/riCx9AxbHzEUy8AJ/QHvU707Odo+kT1pz5+bbR3+LCLJdjq93gqrOW+Axdjt3hFcOdPnOSL17MT7eaLR6GC1d9TF35jo4yFhy+4Ou70eru7vZPqMfeludo/bK6cuvlr0bTOHnkY2gkcLKyAF16IzrOXQthUCpWwk5gnIp+w//6HnQJUEZaBF2ZvlBlyxQA/slN5IWP2So/4SCCYQeK+ekXFqEWmFmd+okRTobeCIyjtL2HrDXU7fXP6ir3H3n36xnJAqidFoWQckNjKl7eqR2ddNehf76pBf62ueg3dAW71nyKGmpqUlQXzhv3Q3++xpLTYVp8JBlphjGITwW2XfXICLkrHYlNM8GkwQKkPven4hWATU1o4c2MYPwDJVEktdpCMZpUIwGHOpA6UjcbbjM86gY3xSSDCuBXMQgeHl7hymEvfZSdKsSBbrr7/RymtSFipFUADhgAfzkyBpLjqPqwuldXfZUq6d4L/77DnP2lXAgPHmYwz5i2Pz4Gv3j1nvwkOV0zpke2cBYXJRT6slZcnoLGCDQWciKqfoPMmqzm9VHMH62tuv8tOQQxB+nhV38379uCBa+v//v0vxs7gGAc90CkC1A7UMM9LDQNZpgWI/lj6LKhWIUwB/JbwTJqifm8pv36DM27j7Kg2SsCyFIbODnj1RylcsDnBeGU86AP3QapTqZN7l+kBGLQhqhq8cenL/FDVP3VDh+ozvM5PCqCTXHLkIIx4f9qtuio88ALACdjecGaKpnI4bFIi9A3aleMOL73BU/cFrEtVWAkw5Bs8PzTem3yTElaOso1eIUE6EvF28yJ/X79INM+2aJ7fb6xM8HAEv6fgBecYHs094qsytVDGAC/OwK/5+rlGVuPqb3O2oj/jNbvzxevTvRcvNunQpSVWdOnSMl/v1CVFooV2uQzs1lEqFZR/NXh1+HLQacjFCpS3YcV7bmdsWOTZYW+uzYu3+3u9hRbeRKBpzg0UomlNolk3XjUK50IUH8Slj5qTXwDiuHYA/7sBjdK6CvApqAvTPBdLjFdUiXo0U4ublAOvvhVXhWgPQBg26bcSw8fc/4KN7pAerdCj1mvI16RqpQhFU3f4dQA/j1rIk5In3R4LQJ70QXnSsyqwInIu1crBxhVufJf2z8UjDg7x/x0GDX/HsNFfkyZ02BVJyXiSwH23LLZA6ILQRYvQRVvDKPdgs97WQV7muTpvAk51nJAnpYKRQQhphBhxHVt+vqWxp9+F2wkMOmLsHyv+bSmLPhjPJsKzJ4XiGkPOKFZLhKoOOFtxIcX4L/cemdvtsuCRagGm4BwNKbbU7dOQ4kG5518rg8W89IrCcq3QoNbrBoXlyIeSDyUfSj503oe6Ms+5nWx5ZO5zMyViDPLLErODU7Ss2AlfAMNAbZyZvJnJgFPHcHqkY1ClVIyFvevw3aDfIxhCMIRgCMEQgiEEQx4vDHmnvdAJTmcufWyWTrLZOhwSMMhQsESmKYAQ7XcQZ4ynt8SldH5nNok8lVq6bNn3h2+BIP3BAUEQgiAEQQiCEAQhCPJ4IchHmQtcobXl0OM9l5o5LwoXgh7WlKNMTQLKqL7v18vZri6UI8jRCoPTelPyHSHHXU6Y2DvpNkvT6uWEzeqq5QvPCO4Q3Hn81ofgzoOCOyHEsLCgNjHCVZMZccHt6pmMjxsJfc4MA1ZUS4pFUn0EyswY2BTiLecajhEKBd7Bk1ZwReGXdlij1tsZCr8QHiE8QniE8Eg9EYVbr4XFTxx1Og/0sTGMqUoF3nfLscgHnouANUaY6bBiknVGzyarjI2t1hLUX4kqjMIdrltpVqlUUOWuwzWHe4RQCKEQQiGEQgiFEMrjRSgYDxgKLTB33CwYEJzvNBwgPcuEKkRCcYB26FjrteexfBN50Z2mn6OPIuTiyfyQi394Lj6sg7eNGWsM2JbHHv6mBXOFiGUq41ke0RCd4brJNBq+GuFkkB3Md8xZpSzMYR5kHQvKa9MKc9R6Q0MxBwIkBEgIkBAgqTNQmfEsxF+7Wrl664jHDUgCSsuFz0wSwjA8zLyQgEti5mKuxE5I3y8ueY7fkSrgIHFDBkyoFFbrGtyJATCevLhzaEKRGsImhE0ImxA2IWzyqLHJGbjhGLM+1vM1wK16Y5SbAZbS3XVaLpprQL6VfCv5VvKt5Fsfs2+dT0RVWJOUcZ2GKq2m9+VbHgT4mAk2ttJ7oVkhRSyqHF2YrgtnYTTJM1xmxlWuZdwnrhwqGdP8x1ZYpNbbmu+ISdqaC/0eLN1rHpfKT5grjHbGHq00a23ix93lhj81OpU2Fwmlz79xN1CPNl0Zc45te4IGnY+5BaPPJTSg1HAfvzxXgoRLB5Cjjg0n1a4z959Jf7/LXpTJSFAOfRpobKtbp4HGg3K/J7kBwxk2FxeO1ll9mm4KH+YxwTgL/EFilOLW1dukSC/QqQhlxiwvcXfQJKk3kw+ToHjgKE14aoU1ar2docAn4ZEFPHKw3zB87vLgsHczTFlD82dkt0LzHwkOaQO66C1BF021V6T1BV95sxVbT24buSe5Jbn9s+T21ACue/LDsojBDSCODPDDhF5/ehDs9kJJhpTkr53yR8aQhLE1wkjGkOSPjCEJIwkjGUOSPzKGJIwkjGQMSf6+v/yRMSRhbI0wkjEk+SNj2GZhpC+BLfgS+NF4rphJq2lfZE5Jgh+aBN/zLLK7nD9/0GVnZVEY66u9BwXma1lS/zHNXWvp3DWaS0/285r93Ja59GHR7qiUCdcxWEFTqiRkA8eFvM/ZE1Ng4ky+xjqkxz3H/vWV3Fyp1OgjGGdFtf/LDisU1xqvzTJ2hS1NhuUErzpwEEoKR6t4W2GiWm98WgKN2rQk8x5M30vcOXKCy2MKa/4pYsy3d2HUBa7Kn+DwyWfw6HP2UcbnjCsF52ArOajyZJkit5d3d7ec9bOxYSGrSVMWgzUsl+fJ3x5G4OZVLM6kSqxYnXN7C3jBNTOlR9AO/m/EtfzC10pH/jhZc1bC8SRk77ySyzMwqkpAtqV8+YC5TBsLS4NlGixvKRKlwfKDQozv0pDfygMgxB0qpygRhoTWeZYCltxhXoQskiw3drV5f9yj5s8hs9U0JdhQ7Ew3+Vzc/7PZmmx6byTC7p+Wcl23xFa13grRqPkeEdu7Sisz1FOpWT7BLYdK5etk9i7DDyBWpArG0bjVzjgTuspfV4+thU6Wxr+gSnC77sbR2Ze6sweDOrYFx/t1nMtYKbSHqsG7LJd1G4sRSAMLYgnP9g7Do0GIUGaqkpXQzW6jkM7uZoIn2FE/9g7xNDXGXzkdlT6c9prXfSjzjyCb4SwxMWIgJAm+7lfpY6jwDCI1TYuwCskkHECRMod2PPs/UEsDBAoAAAAIABemgV3g3Iu9nQMAAIQTAAAPAAAAd29yZC9zdHlsZXMueG1s5Vdbj9M6EP4rUd7ZXJqWpSKgbZcKJOCsOIvOs+tMWmsT29gupfx6bMdJu0m67UL2CMFT7Jnx57l8jscvX38rC+8rCEkYTf3oIvQ9oJhlhK5S//Pt4tml70mFaIYKRiH1dyD9169ebqdS7QqQXomn71aUCbQstHYbJd42GvueRqVyWuLUXyvFp0Eg8RpKJC8YB6qVORMlUnoqVkGJxN2GP8Os5EiRJSmI2gVxGE5qGHEOCstzguGa4U0JVNn1gYBCIzIq14TLGm17DtqWiYwLhkFKnYmyqPBKRGgDEyUdoJJgwSTL1YUOxnlkofTyKLSjstgDjB8HENcAJv0Zw9eQo02hpJmKG+GmbmY/C0aV9LZTJDEhqf/BTEEIpHwtxLItASTVlSSoLV9fUXl/eWAZ8F3rvqIi9eOolszlfVngnAnaLvJmVlm14rHs0lBqxzWtOBJoJRBfG2+s6l2W+h9NvQojyqqVmr82NxSVULvhjKx7Xxa2wtWGFubcrW6JKqCDXUkt9BJJyP6hfbtS+KYe9qYp2D6j40k3o5XsIKOPCuEtIHOoR50onMIbDRkJZgUTtW20SK6fX3ZIk/SQJhkgxORoiMmQIRI7IXMZdAKO3zxPZuMBQhkfDWX8ZNUazPnJUecn/wPVftb5f5VgdNVx3YkH9HtZYVn+/Kyz74lUN42m7bPRenv1Kd/P+T3itYbDCsT9gmudKAi961a80fTt7v74jYvmvqoMN+RGECZ0J1DbvnjhNHRNMvhvDfSzxjpKhHA8Gc3dtbSpheYur/7YpxPeH+mCMUWZgk+Qg9CNUvdSyJ2FJxqToUKXUJK3JMuAnsiE7ufUVUFWzW5yo8sgsSBc/crZqKO/1Sw/Hrgy2lNkM5yo5Yewc532X88Dd/cpR9j8b3QHlOtKalaYcPTWYK6aZvJpY3pXtFHMJcct79zKcdhzZYVD8KkJvZ3V2sAzFt4+O2fT6ViiByPbU6bnDc0ePm1QGfyJh83F3nvW6rAffdQOQP+yk9aOvJ1Spx/knB2W7vc6Zg82bN3XU92wRYM0Pq7YdwD8ozYPeokTxZYtS9DPcTA86iPKE79sD1szDYd4T48fhqNReNV+1Ix63m2jId5t8dHaxE9WGz7Lqk6VKcXKVhPluXyk/mwxT2Yz6/T31E/sQFcVzNgVzwGdKnZ8eV65bwq0yxER3jWRXI/rovfJ96Xv0zoCdFR9NDhd/fiy52QeeY3UI/nqB1BLAwQKAAAACAAXpoFd9kmmHToBAACDAgAAEQAAAGRvY1Byb3BzL2NvcmUueG1slZLRboIwFIZfhfQeSpE410BNtsWrmSyZZsvumvaozWhp2k707QeoiJk3u2z/r1/+c6CYH3QV7cF5VZsSkSRFERhRS2W2JVqvFvEMRT5wI3lVGyjRETyas0JYKmoHb6624IICH7Ue46mwJdqFYCnGXuxAc5+0hGnDTe00D+3RbbHl4ptvAWdpOsUaApc8cNwJYzsY0VkpxaC0P67qBVJgqECDCR6ThOArG8Bpf/dBn4xIrcLRwl30Eg70wasBbJomaSY92vYn+HP5+t6PGivTbUoAYoUUVDjgoXZsbWLDNcgCjy67BVbch2W76Y0C+XQccX+zDnewV91XYqQnhmNxHvrkBhm1ZelptEvyMXl+WS0Qy9JsGpMsTskqS2k+o/lD8phPvrpqN46rVJ9L/Nuaj6wXCeub3/447BdQSwMECgAAAAgAF6aBXaDQThpvAgAAUgwAABIAAAB3b3JkL251bWJlcmluZy54bWzNl0tu2zAQhq8icO9QcuQHhChB2yCFi76ApgegJdomwhdISorP0EV37bZn60k6lCz5USCwZQTwxrQ4M9/8FDlD++buWfCgpMYyJVMUXYUooDJTOZPLFH1/fBhMUWAdkTnhStIUralFd7c3VSILMacG3AKRJbOlVIbMOThUURxU0SiodBSjAOjSJpXOUrRyTicY22xFBbFXgmVGWbVwV5kSWC0WLKO4UibHwzAK62/aqIxaCzneEVkS2+LE/zSlqQTjQhlBHDyaJRbEPBV6AHRNHJszztwa2OG4xagUFUYmG8SgE+RDkkbQZmgjzDF5m5B7lRWCSldnxIZy0KCkXTG9XUZfGhhXLaR8aRGl4NstiOLz9uDekAqGLfAY+XkTJHij/GViFB6xIx7RRRwjYT9nq0QQJreJe72anZcbjU4DDA8Benne5rw3qtBbGjuPNpNPHcsX/QmszSbvLs2eJ+bbimiKfMshc+sMydznQgR7T7McWhfybScxFLqV8ZNNd3qzcNS8NZQ8pSisKaLgjn2kJeWPa00BVBIOCtdzw/JP3sa9DWHvy0sODgwGHw1fHRQhVHJJfULvUWdrIVETBa3xQXST84Jz6jreI33uTH9//+zmP2TtLKeLjbv+avzAZA42P52iybDWsSJyWbfo63HoffHGGdesQ+nRa0j/car0KI57aB++gvZff07VPozGPbRfX8SRGU6nPbTHF3FmQGoP7aOLODPxdZ9aHV/EmRmFfWp1chnaJ31qdXoR2sfxcbWK9+6/jaqg/mwuw4P7cpYfLAIoX+BnP9x5dOeG65a8Y9tG4b2w+ln65Hjn38DtP1BLAwQKAAAACAAXpoFdH6OSluYAAADOAgAACwAAAF9yZWxzLy5yZWxzrZLPSgMxEIdfJcy9O9tWRKRpL1LoTaQ+QEhmd4PNHyZTrW9vKIpW6tpDj5n85ss3QxarQ9ipV+LiU9QwbVpQFG1yPvYanrfryR2slosn2hmpiTL4XFRtiUXDIJLvEYsdKJjSpEyx3nSJg5F65B6zsS+mJ5y17S3yTwacMtXGaeCNm4Lavme6hJ26zlt6SHYfKMqZJ34lKtlwT6LhLbFD91luKhbwvM3scpu/J8VAYpwRgzYxTTLXbhZP5VuoujzWcjkmxoTm11wPHYSiIzeuZHIeM7q5ppHdF0nhnxUdM19KePIxlx9QSwMECgAAAAgAF6aBXVh52yKSAAAA5AAAABMAAABkb2NQcm9wcy9jdXN0b20ueG1snc5BCsIwEIXhq5TZ21QXIqVpN+LaRXUf0mkbaGZCJi329kYED+Dy8cPHa7qXX4oNozgmDceyggLJ8uBo0vDob4cLFJIMDWZhQg07CnRtc48cMCaHUmSARMOcUqiVEjujN1LmTLmMHL1JecZJ8Tg6i1e2q0dK6lRVZ2VXSewP4cfB16u39C85sP28k2e/h+yp9g1QSwMECgAAAAgAF6aBXeL8ndqTAAAA5gAAABAAAABkb2NQcm9wcy9hcHAueG1snc5BCsIwEIXhq4TsbaoLkdK0G3HtoroPybQNNDMhE0t7eyOCB3D5+OHjtf0WFrFCYk+o5bGqpQC05DxOWj6G2+EiBWeDziyEoOUOLPuuvSeKkLIHFgVA1nLOOTZKsZ0hGK5KxlJGSsHkMtOkaBy9hSvZVwDM6lTXZwVbBnTgDvEHyq/YrPlf1JH9/OPnsMfiqe4NUEsDBAoAAAAIABemgV2cicmRzgEAAK0GAAASAAAAd29yZC9mb290bm90ZXMueG1s1ZTNTuMwEMdfJfK9dVIBWkVNOYBA3BDdfQDjOI2F7bFsJ6Fvv5PETbosqgo9cYm/Zn7zn5nY69t3rZJWOC/BFCRbpiQRhkMpza4gf34/LH6RxAdmSqbAiILshSe3m3WXVwDBQBA+QYLxeWd5QeoQbE6p57XQzC+15A48VGHJQVOoKskF7cCVdJVm6TCzDrjwHsPdMdMyTyJO/08DKwweVuA0C7h0O6qZe2vsAumWBfkqlQx7ZKc3BwwUpHEmj4jFJKh3yUdBcTh4uHPiji73wBstTBgiUicUagDja2nnNL5Lw8P6AGlPJdFqRaYWZFeX9eDesQ6HGXiO/HJ00mpUfpqYpWd0pEdMHudI+DfmQYlm0syBv1Wao+Jm118DrD4C7O6y5jw6aOxMk5fRnszbxOov9hdYscnHqfnLxGxrZvEGap4/7Qw49qpQEbYswaon/W9Njp+cpMvD3qKFF5Y5FsAR3JJlQRbZYGiHz7PrB28ZxwhowKog8HanvbGSfc6rq2nx0vQhWROA0M2aTu7jJ863Ya/66C1TBXmIal5EJRy+mSI6RuNqPo77E26SPR3QQTOdvT5Nl4MJ0jTDK7P9mHr6EzL/NINTVTha+M1fUEsDBAoAAAAIABemgV3Sd/y3bQAAAHsAAAAdAAAAd29yZC9fcmVscy9mb290bm90ZXMueG1sLnJlbHNNjEEOAiEMRa9CuneKLowxw8xuDmD0AA1WIA6FUGI8vixd/rz3/rx+824+3DQVcXCcLBgWX55JgoPHfTtcYF3mG+/Uh6ExVTUjEXUQe69XRPWRM+lUKssgr9Iy9TFbwEr+TYHxZO0Z2/8H4PIDUEsDBAoAAAAIABemgV0/So6NwQEAAJIGAAARAAAAd29yZC9lbmRub3Rlcy54bWzNlNtu4yAQhl/F4j7BjrrVyorTix5Wvaua3QegGMeowCDA9ubtd3wIzrZVlDY3vTGnmW/+mTGsb/5qlbTCeQmmINkyJYkwHEppdgX58/th8ZPcbNZdLkxpIAifoL3xeWd5QeoQbE6p57XQzC+15A48VGHJQVOoKskF7cCVdJVm6TCzDrjwHuG3zLTMkwmn39PACoOHFTjNAi7djmrmXhu7QLplQb5IJcMe2en1AQMFaZzJJ8QiCupd8lHQNBw83DlxR5c74I0WJgwRqRMKNYDxtbRzGl+l4WF9gLSnkmi1IrEF2dVlPbhzrMNhBp4jvxydtBqVnyZm6Rkd6RHR4xwJ/8c8KNFMmjnwl0pzVNzsx+cAq7cAu7usOb8cNHamyctoj+Y1soz4FGtq8nFq/jIx25pZvIGa5487A469KFSELUuw6kn/W5OjFyfp8rC3aOCFZY4FcAS3ZFmQRTbY2eHz5PrBW8YxABqwKgi83GlvrGSf8uoqLp6bPiJrAhC6WdPoPn6m+TbsVR+9Zaog96OYZ1EJh++jmPwmWxFPp+0Ii6LjAR0U0+j0UaocTJCmGR6Y7du00++f9Yf6T1RgnvvNP1BLAwQKAAAACAAXpoFd0nf8t20AAAB7AAAAHAAAAHdvcmQvX3JlbHMvZW5kbm90ZXMueG1sLnJlbHNNjEEOAiEMRa9CuneKLowxw8xuDmD0AA1WIA6FUGI8vixd/rz3/rx+824+3DQVcXCcLBgWX55JgoPHfTtcYF3mG+/Uh6ExVTUjEXUQe69XRPWRM+lUKssgr9Iy9TFbwEr+TYHxZO0Z2/8H4PIDUEsDBAoAAAAIABemgV1Nn8rKoQEAAHMFAAARAAAAd29yZC9zZXR0aW5ncy54bWyllN1u2zAMhV/F0H0iu1iLwahbdCvW9WLYRbcHYCXZFiJRgiTby9uPjuO4P0CRNFeSQfE7R6TF69t/1mS9ClE7rFixzlmmUDipsanY3z8/Vl9ZFhOgBONQVWyrIru9uR7KqFKiQzEjAMZy8KJibUq+5DyKVlmIa6tFcNHVaS2c5a6utVB8cEHyi7zIdzsfnFAxEug7YA+R7XH2Pc15hRSsXbCQ6DM03ELYdH5FdA9JP2uj05bY+dWMcRXrApZ7xOpgaEwpJ0P7Zc4Ix+hOKfdOdFZh2inyoAx5cBhb7ZdrfJZGwXaG9B9doreGHVpQfDmvB/cBBloW4DH25ZRkzeT8Y2KRH9GREXHIOMbCa83ZiQWNi/CnSvOiuMXlaYCLtwDfnNech+A6v9D0ebRH3BxY47s+gbVv8surxfPMPLXg6QVaUT426AI8G3JELcuo6tn4W7Nx4kgdvYHtNxCbhmqBcpfGx5DqFd6h/C3lTwWSplk2lD2YitVgomK7M9OUWHZP0wCbTxaXjLYIlqRfDZRfTqox1IUTSj5K8kWTL/Py5j9QSwMECgAAAAgAF6aBXWPtXtYdAQAAQwMAABIAAAB3b3JkL2ZvbnRUYWJsZS54bWyd0d1uwiAUB/BXIdwrtZmNaazeLEt2vz0AArVEDqfh4NS3H622a+KN3RUQ8v/lfGz3V3DsxwSy6Cu+WmacGa9QW3+s+PfXx2LDGUXptXToTcVvhvh+t72UNfpILKU9laAq3sTYlkKQagxIWmJrfPqsMYCM6RmOAmQ4nduFQmhltAfrbLyJPMsK/mDCKwrWtVXmHdUZjI99XgTjkoieGtvSoF1e0S4YdBtQGaLUMbi7B9L6kVm9PUFgVUDCOi5TM4+KeirFV1l/A/cHrOcB+RNQKHOdZ2wehkjJqWP1PKcYHasnzv+KmQCko25mKfkwV9FlZZSNpGYqmnlFrUfuBt2MQJWfR49BHlyS0tZZWhzrYXafXHew+zLY0AIXu19QSwMECgAAAAgAF6aBXdJ3/LdtAAAAewAAAB0AAAB3b3JkL19yZWxzL2ZvbnRUYWJsZS54bWwucmVsc02MQQ4CIQxFr0K6d4oujDHDzG4OYPQADVYgDoVQYjy+LF3+vPf+vH7zbj7cNBVxcJwsGBZfnkmCg8d9O1xgXeYb79SHoTFVNSMRdRB7r1dE9ZEz6VQqyyCv0jL1MVvASv5NgfFk7Rnb/wfg8gNQSwMECgAAAAgAF6aBXdRtP2z5BQAAyh8AABUAAAB3b3JkL3RoZW1lL3RoZW1lMS54bWztWU1v20YQ/SsE742+JcuIEtj6iJvYiRErKXIcUStyrSWX2F3a0a1ITr0UKJAWPTRAbz0URQM0QINe+mMMJGjTH9EhKUu70jKxE7sIUMuAzV2+mX2cmZ19pq7ffBwy54gISXnUcSvXyq5DIo+PaeR33AfDwWcbriMVRGNgPCIdd0ake/PGddhUAQmJg9aR3ISOGygVb5ZK0sNpkNd4TCK8N+EiBIVD4ZfGAo7Ra8hK1XK5WQqBRq4TQYhO700m1CPOMHXpLpz3Gf6KlEwnPCYOvGxF3SLDjqeV9I+cyS4TzhGwjovrjPnxkDxWrsNAKrzRccvZxy3duF5aGDFVYKvZDbLP3G5uMJ5WMzvhjxaG9Xqj3txa+K/m/tdx/Va/2W8u/GUA8Dx80orFZ6varc+xGii/tPjutXq1ioHX/NfW8FuN9MfA15b4+hp+MOguY6iB8svGGr6x3d7umf4bS3xzDd8qb/XqLQOfgQJGo+kautxo1rqnT7uATDjbscLbjfqgVZ3Dl6iSVl25faSKai2EQy4GCMiSC4pGjprFZAIe4rrA6EhQZ5f6ARZeDBGXOF2ulgflGv5Of+rZVZZR2CSgWedTnlybSvk40hM0Vh33Nnp1NcjrV69Onrw8efL7ydOnJ09+na+9brcDka/bvf3pm3+ef+n8/duPb599a8dLHf/ml6/e/PHnu9wrg9Z3L968fPH6+6//+vmZBb4lYKTDhzQk0rlLjp37PMQHtCxARuJ8FsMAqG6xFfkSIkhtLOi+Cgz03RkwsOC2iRnHhwLbhQ14Kzk0CB8EIlHUArwThAZwj3O2zYX1me6ka+lRSCLfvrhIdNx9gCPb2t2VLPeTGOue2lx2A2LQ3GeYcvBJRJST3uNTQixmjyg14rpHPcElnyjnEXW2gVpDMqQjZTfaoSHmZWYjiPk2YrP30NnmzOa+R45MJO4NYDaXhBlhvAWJgtDKGEKmI3dBBTaSBzPhGQGXCjPtE8ad/phIabO5J2YG3TvYZuxp32Oz0EQKRac25C5wriN7fNoNIIytnGkU6NjP5RRLFJx9rqwkuLlD0jHmAaLCdD+kRJ1vbz/ANmQvkPROImxbgnBzP87YBIjN+ZYIjRa7Jai1OrYT3yjtXUIYHMOYEOfB5zY8j7md9O0Au8oOscXmNpi1mo4jIlErpeLGklgqjZI9ID4v4LM3W2k8M4hCEEWe707NkunjURda65V5U6OVUpFuWjuJezKEM3ndD8Aoq3Qs7fU6E9F59xjaHH6ADTm3DTb2M8dmCIzYC2YIqDJs7RZNErtJup0ys8RqNzE37TINpRXRE9LovQpoRfs0Lk/7oMJ4/cPzS9M7F690iprJqr4pwq2qmi4XY/rpi5oeJNE+wXPkStNcaZr/o6Yp2s9XSuZKyVwpmf9MySzFS0l/0ZN5CQvf+kwoYwdqxsiuzGSPxL0/HuBkNsiMFi+Z4gAv58sZOF9Adu0Irr6gKjgIIMZllEjyRXw59+5LJ+YStZNb6D7TXkm4x8f5bKVy+moTDUAt51F7nc6jUlP5bLO1fIe3cJ+NfKkTaGROz05CW8wkUbOQaNXORqJSvigWbQuLjcq7WJS0rOD55ED6TrxRzxlhxWFVjzvuBJgkcx+nSb6MhBfF1Hz6quUp2/ULS7hBQqs6k4RWjQEeI6vTF5zydtue8aqVRmvjslJeWu8ULDJHzjFuv1oDXXkQox/8Bwovwxh9yrRvAfOjjuupebA/pM/EQqoeyCCHZbfyGIRUEeEwGmLZ66lg0ZJbpdoqf7rk2uVPL3Kl1SSTyYR4qmBmOcR7uRPr3Y8EpwOeIOmDYHzsjFgi7gMGqtGqpAEcU6kW0RxToRX4MoorXSuv+Cyaxjcwy60KLA5gfsDovT2HZ9cLStqzZGxXn6xkC+PIH1zEOfx+o5XmWXCetAq72aUe+xqxmp1Yw9r22hvldx8YH382aNQ27NRqdmpFx8gFSgRtuWZB3KqFCb2Ag2G1eEua4MxGa99489EhboAeytiEKZm/M3uMurx7+l3loilkpjf+BVBLAwQKAAAACAAXpoFd6uF2UJ0BAAAoCAAAEwAAAFtDb250ZW50X1R5cGVzXS54bWy1VctOwzAQ/JUoV5S4cEAIteXA4wg9lA9w7U1qiB+yN6X9e9ZJWynQlALNJfJ6dnbG3o08vlvrKlmBD8qaSXqZj9IEjLBSmXKSvs6fspv0bjqebxyEhFJNmKRLRHfLWBBL0Dzk1oEhpLBec6TQl8xx8c5LYFej0TUT1iAYzDDWSKfjByh4XWFy3+7H0pNU6ZjvTJkmj2vabu3EmB1lvDnoUpqNX3N+oiy06zBifJxRqqLDiPFxRliVF3SPHRbt9bK4c5USHCmRrYz80ods24PcQ9XkhKVy4ZsAoeEkha/EGP/RmS0KJUBaUWui5HZR1IGyQT5RkY6IlYjNtb3QhHol4T86H9ZL562AEGi4dZXvEc2VaW9mxj0+c021WUxn+5TtcQfxEXBTQThsoMX+Jb8bBGE9ZCTswKM6oEcGZ4QGFhPPeWBRB7T6NOkm9ZziEKdJgjxJnkoP2mlT6wV4Wh9u9h4e1ERhLRqLfRO3hwc1QT054mGHDvvbASKt+n68LTpwK6gQX1TQ14otfE4TSK92j14Dtd/LnSRrnv7pJ1BLAQIUAAoAAAAIABemgV0IvxIi+wAAACIEAAAcAAAAAAAAAAAAAAAAAAAAAAB3b3JkL19yZWxzL2RvY3VtZW50LnhtbC5yZWxzUEsBAhQACgAAAAgAF6aBXSUh0FMQDAAAyM0AABEAAAAAAAAAAAAAAAAANQEAAHdvcmQvZG9jdW1lbnQueG1sUEsBAhQACgAAAAgAF6aBXeDci72dAwAAhBMAAA8AAAAAAAAAAAAAAAAAdA0AAHdvcmQvc3R5bGVzLnhtbFBLAQIUAAoAAAAIABemgV32SaYdOgEAAIMCAAARAAAAAAAAAAAAAAAAAD4RAABkb2NQcm9wcy9jb3JlLnhtbFBLAQIUAAoAAAAIABemgV2g0E4abwIAAFIMAAASAAAAAAAAAAAAAAAAAKcSAAB3b3JkL251bWJlcmluZy54bWxQSwECFAAKAAAACAAXpoFdH6OSluYAAADOAgAACwAAAAAAAAAAAAAAAABGFQAAX3JlbHMvLnJlbHNQSwECFAAKAAAACAAXpoFdWHnbIpIAAADkAAAAEwAAAAAAAAAAAAAAAABVFgAAZG9jUHJvcHMvY3VzdG9tLnhtbFBLAQIUAAoAAAAIABemgV3i/J3akwAAAOYAAAAQAAAAAAAAAAAAAAAAABgXAABkb2NQcm9wcy9hcHAueG1sUEsBAhQACgAAAAgAF6aBXZyJyZHOAQAArQYAABIAAAAAAAAAAAAAAAAA2RcAAHdvcmQvZm9vdG5vdGVzLnhtbFBLAQIUAAoAAAAIABemgV3Sd/y3bQAAAHsAAAAdAAAAAAAAAAAAAAAAANcZAAB3b3JkL19yZWxzL2Zvb3Rub3Rlcy54bWwucmVsc1BLAQIUAAoAAAAIABemgV0/So6NwQEAAJIGAAARAAAAAAAAAAAAAAAAAH8aAAB3b3JkL2VuZG5vdGVzLnhtbFBLAQIUAAoAAAAIABemgV3Sd/y3bQAAAHsAAAAcAAAAAAAAAAAAAAAAAG8cAAB3b3JkL19yZWxzL2VuZG5vdGVzLnhtbC5yZWxzUEsBAhQACgAAAAgAF6aBXU2fysqhAQAAcwUAABEAAAAAAAAAAAAAAAAAFh0AAHdvcmQvc2V0dGluZ3MueG1sUEsBAhQACgAAAAgAF6aBXWPtXtYdAQAAQwMAABIAAAAAAAAAAAAAAAAA5h4AAHdvcmQvZm9udFRhYmxlLnhtbFBLAQIUAAoAAAAIABemgV3Sd/y3bQAAAHsAAAAdAAAAAAAAAAAAAAAAADMgAAB3b3JkL19yZWxzL2ZvbnRUYWJsZS54bWwucmVsc1BLAQIUAAoAAAAIABemgV3UbT9s+QUAAMofAAAVAAAAAAAAAAAAAAAAANsgAAB3b3JkL3RoZW1lL3RoZW1lMS54bWxQSwECFAAKAAAACAAXpoFd6uF2UJ0BAAAoCAAAEwAAAAAAAAAAAAAAAAAHJwAAW0NvbnRlbnRfVHlwZXNdLnhtbFBLBQYAAAAAEQARAF8EAADVKAAAAAA=</script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const form = $('app');
+const rows = $('rows');
+let rowN = 0;
+const fs = {Service: $('fs-service'), Research: $('fs-research')};
+const money = (n) => '$' + n.toFixed(2);
+
+function addRow(focus){
+  rowN++;
+  const n = rowN;
+  const d = document.createElement('div');
+  d.className = 'row';
+  d.innerHTML = `<div><label class="sr" for="item-${n}">Item ${n}</label><input type="text" id="item-${n}" placeholder="Item, e.g. poster board" aria-describedby="err-item-${n}"><p class="err" id="err-item-${n}"></p></div>
+  <div><label class="sr" for="cost-${n}">Cost of item ${n} in dollars</label><input type="number" id="cost-${n}" min="0" step="0.01" inputmode="decimal" placeholder="$ cost" aria-describedby="err-cost-${n}"><p class="err" id="err-cost-${n}"></p></div>
+  <button type="button" class="x">Remove<span class="sr"> item ${n}</span></button>`;
+  d.querySelector('.x').addEventListener('click', () => {
+    if (rows.children.length === 1) { d.querySelectorAll('input').forEach(i => { i.value=''; }); }
+    else { d.remove(); }
+    total();
+    const first = rows.querySelector('input'); if (first) first.focus();
+  });
+  rows.appendChild(d);
+  if (focus) d.querySelector('input').focus();
+}
+function costs(){
+  return [...rows.querySelectorAll('.row')].map(r => {
+    const ins = r.querySelectorAll('input');
+    return {item: ins[0], cost: ins[1]};
+  });
+}
+function total(){
+  const t = costs().reduce((s, r) => s + (parseFloat(r.cost.value) || 0), 0);
+  $('total').textContent = money(t);
+  return t;
+}
+
+function setTrack(){
+  const v = (form.querySelector('input[name=track]:checked') || {}).value;
+  Object.entries(fs).forEach(([k, el]) => { el.hidden = k !== v; el.disabled = k !== v; });
+  $('trackWaiting').hidden = !!v;
+}
+function setTalked(){
+  const v = (form.querySelector('input[name=talked]:checked') || {}).value;
+  $('adultWrap').hidden = v !== 'yes';
+  $('talkNote').hidden = v !== 'no';
+}
+function setMentor(){
+  const v = (form.querySelector('input[name=mentor]:checked') || {}).value;
+  $('mentorWrap').hidden = v !== 'yes';
+  $('mentorNote').hidden = v !== 'looking';
+}
+function setReview(e){
+  const boxes = [...form.querySelectorAll('input[name=review]')];
+  const none = $('rv-none');
+  if (e && e.target === none && none.checked) boxes.forEach(b => { if (b !== none) b.checked = false; });
+  if (e && e.target !== none && e.target.checked) none.checked = false;
+  $('reviewWrap').hidden = !boxes.some(b => b !== none && b.checked);
+}
+function words(){
+  const n = $('summary').value.trim().split(/\s+/).filter(Boolean).length;
+  $('wc').textContent = n + (n === 1 ? ' word' : ' words');
+}
+
+// a field counts only if it is shown and not in a disabled section
+const live = (el) => !el.matches(":disabled") && !el.closest('[hidden]');
+
+function setErr(key, el, msg, list){
+  const p = $('err-' + key);
+  if (p) p.textContent = msg;
+  if (el && el.setAttribute) el.setAttribute('aria-invalid', 'true');
+  list.push({href: el ? el.id : key, msg});
+}
+function clearAll(){
+  form.querySelectorAll('.err').forEach(p => { p.textContent = ''; });
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+}
+
+function validate(){
+  clearAll();
+  const errs = [];
+  const need = (id, msg) => { const el = $(id); if (live(el) && !el.value.trim()) setErr(id, el, msg, errs); };
+  const radio = (name, key, msg) => {
+    const opts = [...form.querySelectorAll(`input[name=${name}]`)];
+    if (opts.length && live(opts[0]) && !opts.some(o => o.checked)) setErr(key, opts[0], msg, errs);
+  };
+  radio('track', 'track', 'Choose a track. A CGCE member can advise you on which fits.');
+  need('first', 'Enter your first name.');
+  need('last', 'Enter your last name.');
+  const em = $('email');
+  if (!em.value.trim()) setErr('email', em, 'Enter your school email.', errs);
+  else if (!/^[^\s@]+@deerfield\.edu$/i.test(em.value.trim())) setErr('email', em, 'Use your school email, ending in @deerfield.edu.', errs);
+  radio('talked', 'talked', 'Say whether you have talked with a CGCE adult.');
+  need('adult', 'Enter the name of the CGCE adult you talked with.');
+  need('title', 'Enter a project title.');
+  need('summary', 'Describe your project in a few sentences.');
+  need('outcome', 'Describe the outcome you hope for.');
+  need('timeline', 'Add your main steps and when they happen.');
+  need('need', 'Describe the community need.');
+  need('partner', 'Name your partner or who you consulted, or write “none yet”.');
+  need('benefit', 'Say who benefits and how you will know.');
+  need('question', 'Enter your research question.');
+  need('plan', 'Describe how you will answer your question.');
+  need('resources', 'List the sources, people or tools you will use.');
+  need('output', 'Say what you will produce and for whom.');
+  radio('mentor', 'mentor', 'Say whether you have a faculty mentor.');
+  need('mentorName', 'Enter your mentor’s name.');
+  const am = $('amount');
+  const a = parseFloat(am.value);
+  if (!am.value.trim()) setErr('amount', am, 'Enter the amount you are requesting.', errs);
+  else if (!Number.isInteger(a) || a < 1 || a > 150) setErr('amount', am, 'Enter a whole-dollar amount from $1 to $150.', errs);
+  const filled = costs().filter(r => r.item.value.trim() || r.cost.value.trim());
+  if (!filled.length) setErr('items', costs()[0].item, 'List at least one item and its cost.', errs);
+  filled.forEach(r => {
+    const n = r.item.id.split('-')[1];
+    if (!r.item.value.trim()) setErr('item-' + n, r.item, `Item ${n}: say what it is.`, errs);
+    const c = parseFloat(r.cost.value);
+    if (!r.cost.value.trim() || !(c > 0)) setErr('cost-' + n, r.cost, `Item ${n}: enter a cost above $0.`, errs);
+  });
+  const t = total();
+  if (filled.length && Number.isFinite(a) && a >= 1 && a <= 150 && Math.abs(t - a) > 0.004) {
+    setErr('items', costs()[0].item, `Your items add up to ${money(t)}, but you requested ${money(a)}. Make them match.`, errs);
+  }
+  radio('review', 'review', 'Tick any that apply, or tick “None of these”.');
+  need('reviewDetail', 'Tell us more about where and with whom you will work.');
+  const cm = $('commit');
+  if (!cm.checked) setErr('commit', cm, 'Tick the box to agree to hand in a result and reflection.', errs);
+  return errs;
+}
+
+function showErrors(errs){
+  const box = $('errSummary');
+  const ul = $('errList');
+  ul.innerHTML = '';
+  errs.forEach(e => {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + e.href;
+    link.textContent = e.msg;
+    link.addEventListener('click', (ev) => { ev.preventDefault(); const el = $(e.href); if (el) { el.focus(); el.scrollIntoView({block: 'center'}); } });
+    li.appendChild(link);
+    ul.appendChild(li);
+  });
+  box.hidden = false;
+  box.focus();
+  box.scrollIntoView({block: 'start'});
+}
+
+function confirmView(){
+  const v = (n) => (form.querySelector(`input[name=${n}]:checked`) || {}).value;
+  const track = v('track');
+  const flags = [...form.querySelectorAll('input[name=review]:checked')].map(b => b.value);
+  const items = costs().filter(r => r.item.value.trim()).map(r => `${r.item.value.trim()} (${money(parseFloat(r.cost.value))})`);
+  const data = [
+    ['Name', `${$('first').value.trim()} ${$('last').value.trim()}`],
+    ['School email', $('email').value.trim()],
+    ['Track', track],
+    ['Project', $('title').value.trim()],
+    ['Amount requested', money(parseFloat($('amount').value))],
+    ['Items', items.join('; ')],
+    ['CGCE adult', v('talked') === 'yes' ? $('adult').value.trim() : 'Not yet'],
+  ];
+  if (track === 'Research') data.push(['Faculty mentor', v('mentor') === 'yes' ? $('mentorName').value.trim() : 'Still looking']);
+  data.push(['Extra school review', flags.includes('None of these') ? 'Not needed' : 'Yes: ' + flags.join(', ')]);
+  const dl = $('doneList');
+  dl.innerHTML = '';
+  data.forEach(([k, val]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = val;
+    dl.append(dt, dd);
+  });
+  const next = ['A CGCE adult would contact you about next steps.'];
+  if (v('talked') === 'no') next.push('You would talk with a CGCE adult before review.');
+  if (track === 'Research' && v('mentor') === 'looking') next.push('A grant would wait until a faculty mentor confirms.');
+  if (!flags.includes('None of these')) next.push('Your project would go through extra school review.');
+  $('doneNext').textContent = next.join(' ');
+  $('formView').hidden = true;
+  const done = $('doneView');
+  done.hidden = false;
+  done.focus();
+  done.scrollIntoView({block: 'start'});
+}
+
+form.addEventListener('change', (e) => {
+  if (e.target.name === 'track') setTrack();
+  if (e.target.name === 'talked') setTalked();
+  if (e.target.name === 'mentor') setMentor();
+  if (e.target.name === 'review') setReview(e);
+});
+form.addEventListener('input', (e) => {
+  if (e.target.id === 'summary') words();
+  if (e.target.closest('#rows')) total();
+  if (e.target.getAttribute('aria-invalid')) {
+    e.target.removeAttribute('aria-invalid');
+    const p = $('err-' + e.target.id); if (p) p.textContent = '';
+  }
+});
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const errs = validate();
+  if (errs.length) { showErrors(errs); return; }
+  $('errSummary').hidden = true;
+  confirmView();
+});
+$('addRow').addEventListener('click', () => addRow(true));
+$('editBtn').addEventListener('click', () => {
+  $('doneView').hidden = true;
+  $('formView').hidden = false;
+  $('first').focus();
+});
+$('resetBtn').addEventListener('click', () => {
+  form.reset();
+  rows.innerHTML = ''; rowN = 0; addRow(false); addRow(false);
+  clearAll(); setTrack(); setTalked(); setMentor(); setReview(); words(); total();
+  $('errSummary').hidden = true;
+  $('doneView').hidden = true;
+  $('formView').hidden = false;
+  window.scrollTo(0, 0);
+  $('track-service').focus();
+});
+
+(async () => {
+  let dl = null;
+  try { dl = await window.claude?.use?.('downloads'); } catch (e) { dl = null; }
+  if (!dl) return;
+  $('offline').hidden = false;
+  const msg = $('dlMsg');
+  const b64 = document.getElementById('docxData').textContent.trim();
+  $('dlDocx').addEventListener('click', async () => {
+    msg.textContent = '';
+    try {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      await dl.save({filename: 'CGCE Micro-Grant Application.docx', data: bytes});
+      msg.textContent = 'Saved.';
+    } catch (e) {
+      if (e && e.code === 'declined') return;
+      if (e && e.code === 'rate_limited') { msg.textContent = 'A save prompt is already open.'; return; }
+      msg.textContent = 'Saving is unavailable in this view. Open the page in a browser on a computer to download it.';
+    }
+  });
+})();
+
+addRow(false); addRow(false);
+setTrack(); setTalked(); setMentor(); setReview(); words(); total();
+}
+</script>
+
+
+</body></html>
